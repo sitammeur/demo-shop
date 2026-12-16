@@ -1,0 +1,10 @@
+[
+  { "sku": "MUG-STONE-12", "name": "Stoneware Mug, 12 oz", "priceCents": 1800, "active": true, "maxPerOrder": 12 },
+  { "sku": "DRIP-CERAMIC-02", "name": "Ceramic Pour-Over Dripper", "priceCents": 2750, "active": true, "maxPerOrder": 6 },
+  { "sku": "FILTER-PAPER-100", "name": "Paper Filters, 100 pack", "priceCents": 699, "active": true, "maxPerOrder": 20 },
+  { "sku": "KETTLE-GOOSE-1L", "name": "Gooseneck Kettle, 1 L", "priceCents": 6400, "active": true, "maxPerOrder": 2 },
+  { "sku": "BEANS-HOUSE-340", "name": "House Blend Beans, 340 g", "priceCents": 1650, "active": true, "maxPerOrder": 10 },
+  { "sku": "SCALE-DIGI-01", "name": "Digital Brew Scale", "priceCents": 3999, "active": true, "maxPerOrder": 2 },
+  { "sku": "APRON-LINEN-01", "name": "Linen Apron", "priceCents": 2500, "active": true, "maxPerOrder": 4 },
+  { "sku": "GRINDER-HAND-01", "name": "Hand Grinder (discontinued)", "priceCents": 8900, "active": false, "maxPerOrder": 1 }
+]
