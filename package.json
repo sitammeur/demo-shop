@@ -1,0 +1,12 @@
+{
+  "name": "demo-shop-repo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small online store's checkout logic.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
