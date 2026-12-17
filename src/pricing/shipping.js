@@ -28,7 +28,7 @@ function quoteShipping({ merchandiseCents, method = "standard", state }) {
 
   if (method === "express") {
     baseCents = expressCents;
-  } else if (merchandiseCents > freeStandardMinCents) {
+  } else if (merchandiseCents >= freeStandardMinCents) {
     baseCents = 0;
     freeShipping = true;
   } else {

@@ -35,6 +35,32 @@ test("coupon discount reduces taxable merchandise", () => {
   assert.equal(quote.totalCents, 5760 + 0 + 360);
 });
 
+test("an order of exactly $50.00 after a coupon ships free", () => {
+  const quote = buildQuote({
+    items: [{ sku: "DRIP-CERAMIC-02", quantity: 2 }],
+    couponCode: "WELCOME5",
+    state: "OR",
+    now: NOW,
+  });
+  assert.equal(quote.subtotalCents, 5500);
+  assert.equal(quote.merchandiseCents, 5000);
+  assert.equal(quote.shipping.freeShipping, true);
+  assert.equal(quote.totalCents, 5000);
+});
+
+test("the free shipping threshold is measured after coupons", () => {
+  const quote = buildQuote({
+    items: [{ sku: "MUG-STONE-12", quantity: 3 }],
+    couponCode: "WELCOME5",
+    state: "OR",
+    now: NOW,
+  });
+  assert.ok(quote.subtotalCents >= 5000, "subtotal must reach $50 before the coupon");
+  assert.ok(quote.merchandiseCents < 5000, "merchandise must be under $50 after the coupon");
+  assert.equal(quote.shipping.freeShipping, false);
+  assert.equal(quote.shipping.totalCents, 599);
+});
+
 test("discontinued items cannot be checked out", () => {
   assert.throws(
     () => buildQuote({ items: [{ sku: "GRINDER-HAND-01", quantity: 1 }], state: "CA", now: NOW }),
