@@ -14,6 +14,15 @@ test("standard shipping is free on large orders", () => {
   assert.equal(quote.freeShipping, true);
 });
 
+test("standard shipping is free from exactly $50.00", () => {
+  const shippingFor = (merchandiseCents) => quoteShipping({ merchandiseCents, method: "standard", state: "OR" });
+  assert.equal(shippingFor(4999).totalCents, 599);
+  assert.equal(shippingFor(4999).freeShipping, false);
+  assert.equal(shippingFor(5000).totalCents, 0);
+  assert.equal(shippingFor(5000).freeShipping, true);
+  assert.equal(shippingFor(5001).totalCents, 0);
+});
+
 test("express shipping is never free", () => {
   const quote = quoteShipping({ merchandiseCents: 12000, method: "express", state: "NY" });
   assert.equal(quote.totalCents, 1499);

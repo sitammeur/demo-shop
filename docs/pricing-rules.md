@@ -18,7 +18,8 @@ Owner: Growth team. Engineering implements these in `src/pricing/`.
 | Standard | $5.99  | Free on qualifying orders (below) |
 | Express  | $14.99 | Never free |
 
-- **Free standard shipping** on orders over $50.
+- **Free standard shipping** on orders of $50 or more. The $50 is measured on the merchandise total,
+  after any coupon. An order of exactly $50.00 ships free.
 - Alaska and Hawaii add a $10.00 remote surcharge to every shipment, free or not.
 
 Storefront banner copy (from Marketing, Oct 2026):
