@@ -1,3 +1,4 @@
+const path = require("node:path");
 const express = require("express");
 const requestContext = require("./middleware/requestContext");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
@@ -13,6 +14,7 @@ function createApp() {
   app.get("/health", (req, res) => res.json({ status: "ok" }));
   app.use("/v1/products", productsRouter);
   app.use("/v1/carts", cartsRouter);
+  app.use(express.static(path.join(__dirname, "../public")));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

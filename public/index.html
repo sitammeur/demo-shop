@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout · Demo Shop</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#1f2a27; --soft:#66736f; --line:#dde3e0; --page:#f3f6f4; --green:#1c6b4f; --red:#b3372b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .banner { background:var(--green); color:#fff; text-align:center; padding:10px 16px; font-weight:600; }
+  main { max-width:720px; margin:0 auto; padding:24px 20px 32px; }
+  header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:16px; }
+  h1 { font-size:26px; margin:0; letter-spacing:-.01em; }
+  header span, .qty, .note { color:var(--soft); }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:6px 20px; }
+  .row { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+  .row:last-child { border-bottom:0; }
+  .name { font-weight:600; }
+  .ship { font-size:20px; font-weight:700; align-items:center; }
+  .ship.free b { color:var(--green); } .ship.paid b { color:var(--red); }
+  .total { font-size:22px; font-weight:700; }
+  .note { font-size:14px; margin:12px 2px 0; }
+  .error { color:var(--red); padding:14px 0; }
+</style>
+</head>
+<body>
+<div class="banner">Free shipping on orders of $50 or more</div>
+<main>
+  <header><h1>Checkout</h1><span>Demo Shop</span></header>
+  <section id="summary" aria-live="polite"><div class="row">Loading your cart…</div></section>
+  <p class="note" id="note"></p>
+</main>
+<script>
+// Cart comes from the URL: ?items=SKU:QTY,SKU:QTY&coupon=CODE&state=OR
+const params = new URLSearchParams(location.search);
+const items = (params.get("items") || "DRIP-CERAMIC-02:2").split(",").map((item) => item.split(":"));
+const coupon = params.get("coupon") ?? (params.has("items") ? "" : "WELCOME5");
+const state = params.get("state") || "OR";
+const summary = document.getElementById("summary");
+const money = (cents) => "$" + (cents / 100).toFixed(2);
+
+async function call(method, path, body) {
+  const res = await fetch("/v1/carts" + path, {
+    method, headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error.message);
+  return data;
+}
+
+function row(label, value, className = "", detail = "") {
+  const el = document.createElement("div");
+  el.className = "row " + className;
+  const left = document.createElement("span");
+  left.textContent = label;
+  if (detail) {
+    const extra = document.createElement("span");
+    extra.className = "qty";
+    extra.textContent = " " + detail;
+    left.append(extra);
+  }
+  const right = document.createElement("b");
+  right.textContent = value;
+  el.append(left, right);
+  return el;
+}
+
+(async () => {
+  const cart = await call("POST", "");
+  for (const [sku, quantity] of items) {
+    await call("PUT", `/${cart.id}/items/${encodeURIComponent(sku)}`, { quantity: Number(quantity || 1) });
+  }
+  if (coupon) await call("PUT", `/${cart.id}/coupon`, { code: coupon });
+  const q = await call("POST", `/${cart.id}/quote`, { state });
+
+  const rows = q.lines.map((l) => row(l.name, money(l.lineCents), "name", "× " + l.quantity));
+  if (q.discount.code) rows.push(row("Coupon " + q.discount.code, "−" + money(q.discount.discountCents)));
+  rows.push(row("Order after discounts", money(q.merchandiseCents)));
+  rows.push(row("Standard shipping", q.shipping.totalCents ? money(q.shipping.totalCents) : "FREE", "ship " + (q.shipping.freeShipping ? "free" : "paid")));
+  if (q.tax.taxCents) rows.push(row("Sales tax", money(q.tax.taxCents)));
+  rows.push(row("Total", money(q.totalCents), "total"));
+  summary.replaceChildren(...rows);
+  document.getElementById("note").textContent = "Shipping to " + state;
+})().catch((err) => {
+  const el = document.createElement("div");
+  el.className = "error";
+  el.textContent = err.message;
+  summary.replaceChildren(el);
+});
+</script>
+</body>
+</html>

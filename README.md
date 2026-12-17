@@ -14,7 +14,7 @@ price breakdown (subtotal, discount, shipping, tax, total) shown at checkout.
 
 ```
 npm ci
-npm start            # http://localhost:3000
+npm start            # checkout page and API at http://localhost:3000
 npm test             # unit + API tests
 ```
 
@@ -48,5 +48,22 @@ src/
   routes/                  HTTP handlers
   middleware/              Request ids, validation, errors
 docs/pricing-rules.md      Business rules for pricing
+public/                    Checkout page
+tools/cards/               HTML status cards for chat (see below)
 test/unit, test/api        Tests
 ```
+
+## Status cards
+
+Each command writes one self-contained HTML file to `.cards/` and prints its path. Everything on a
+card is read live from GitHub, the test run or the running shop. Needs a signed-in `gh`.
+
+```
+node tools/cards issue 12     # the issue as reported
+node tools/cards qa 12 --exactly-50 free --coupon after
+                              # run on the fix branch: tests, main vs branch, screenshots
+node tools/cards pr 13        # the PR: open with CI and diff, or merged with proof
+```
+
+For `qa`, pass the rule that was decided: `--exactly-50 free|paid`, and whether the $50 is
+measured `--coupon after|before` the discount. It exits with 1 if any check fails.

@@ -77,3 +77,9 @@ test("unknown cart is a 404", async () => {
   assert.equal(res.status, 404);
   assert.equal(res.body.error.code, "cart_not_found");
 });
+
+test("serves the checkout page", async () => {
+  const res = await fetch(`${baseUrl}/`);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type"), /text\/html/);
+});
